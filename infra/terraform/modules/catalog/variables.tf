@@ -42,9 +42,9 @@ variable "master_username" {
 }
 
 variable "engine_version" {
-  description = "PostgreSQL engine version."
+  description = "PostgreSQL engine version. Use a version actually published for RDS (see `aws rds describe-db-engine-versions --engine postgres`)."
   type        = string
-  default     = "16.4"
+  default     = "16.14"
 }
 
 variable "instance_class" {
