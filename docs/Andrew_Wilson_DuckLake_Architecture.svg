@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DuckLake Portfolio Architecture · Andrew Wilson · April 2026 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1240" xmlns="http://www.w3.org/2000/svg">
+  <defs><style>@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800;9..144,900&amp;family=Inter+Tight:wght@400;500;600;700&amp;display=swap");</style>
+    <marker id="ar-data" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="ar-meta" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0a4d8c"/>
+    </marker>
+    <marker id="ar-ctrl" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#b85c00"/>
+    </marker>
+    <marker id="ar-user" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0a4d8c"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1240" fill="#f4f1ea"/>
+
+  <!-- masthead -->
+  <g>
+    <line x1="60" y1="60" x2="1540" y2="60" stroke="#1a1a1a" stroke-width="1"/>
+    <text x="60" y="50" font-family="JetBrains Mono" font-size="10" fill="#666" letter-spacing="2">FIG. 01 — SYSTEM ARCHITECTURE · ANDREW WILSON · APR 2026</text>
+    <text x="60" y="125" font-family="Fraunces" font-size="58" font-weight="900" fill="#1a1a1a">DuckLake.</text>
+    <text x="60" y="162" font-family="Fraunces" font-size="22" font-weight="400" font-style="italic" fill="#1a1a1a">A composable, open-source lakehouse on AWS.</text>
+    <text x="1540" y="120" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#1a1a1a">v2.0</text>
+    <text x="1540" y="138" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#666">terraform · dlt · ducklake · dbt · lightdash</text>
+    <text x="1540" y="156" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#666">scale: schematic · not to size</text>
+    <line x1="60" y1="185" x2="1540" y2="185" stroke="#1a1a1a" stroke-width="0.5"/>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(60, 210)" font-family="JetBrains Mono" font-size="10">
+    <text x="0" y="0" fill="#666" letter-spacing="1.5">LEGEND</text>
+    <g transform="translate(80, -4)">
+      <line x1="0" y1="4" x2="28" y2="4" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ar-data)"/>
+      <text x="36" y="8" fill="#1a1a1a">data flow</text>
+    </g>
+    <g transform="translate(220, -4)">
+      <line x1="0" y1="4" x2="28" y2="4" stroke="#0a4d8c" stroke-width="1.5" marker-end="url(#ar-meta)"/>
+      <text x="36" y="8" fill="#0a4d8c">metadata · catalog</text>
+    </g>
+    <g transform="translate(400, -4)">
+      <line x1="0" y1="4" x2="28" y2="4" stroke="#b85c00" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#ar-ctrl)"/>
+      <text x="36" y="8" fill="#b85c00">control · deploy</text>
+    </g>
+    <g transform="translate(560, -4)">
+      <rect width="28" height="8" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="36" y="8" fill="#1a1a1a">trust boundary</text>
+    </g>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- DATA PLANE                                                    -->
+  <!-- New layout: Aurora is a SHARED CATALOG above the row of      -->
+  <!-- consumers. Both dbt and Lightdash ATTACH up to it in          -->
+  <!-- parallel, non-crossing channels.                              -->
+  <!-- ============================================================ -->
+
+  <!-- column header band -->
+  <g font-family="JetBrains Mono" font-size="9" fill="#999" letter-spacing="1.5">
+    <text x="120" y="265">① SOURCES</text>
+    <text x="380" y="265">② EXTRACT</text>
+    <text x="640" y="265">③ STORE</text>
+    <text x="900" y="265">④ TRANSFORM</text>
+    <text x="1280" y="265">⑤ SERVE</text>
+  </g>
+  <line x1="60" y1="275" x2="1540" y2="275" stroke="#1a1a1a" stroke-width="0.4"/>
+
+  <!-- AWS account boundary -->
+  <rect x="320" y="300" width="1220" height="610" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <rect x="328" y="290" width="120" height="20" fill="#f4f1ea"/>
+  <text x="338" y="305" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a" letter-spacing="1">AWS ACCOUNT</text>
+
+  <!-- VPC boundary nested -->
+  <rect x="350" y="330" width="1180" height="565" fill="none" stroke="#0a4d8c" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <rect x="358" y="321" width="80" height="18" fill="#f4f1ea"/>
+  <text x="362" y="334" font-family="JetBrains Mono" font-size="9" fill="#0a4d8c" letter-spacing="1">VPC · prod</text>
+
+  <!-- ===== Aurora as SHARED CATALOG, top, spans transform+serve columns ===== -->
+  <g transform="translate(640, 360)">
+    <rect width="780" height="62" fill="#fff" stroke="#0a4d8c" stroke-width="1.5"/>
+    <text x="14" y="24" font-family="Fraunces" font-size="20" font-weight="700" fill="#0a4d8c">Aurora</text>
+    <text x="106" y="24" font-family="Inter Tight" font-size="12" fill="#0a4d8c" font-style="italic">serverless v2</text>
+    <text x="220" y="24" font-family="JetBrains Mono" font-size="10" fill="#0a4d8c" font-weight="700" letter-spacing="1">DUCKLAKE CATALOG</text>
+    <line x1="14" y1="32" x2="766" y2="32" stroke="#0a4d8c" stroke-width="0.4"/>
+    <text x="14" y="48" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">Postgres 16 · 0–1 ACU · scale-to-zero idle · single source of truth for table metadata</text>
+  </g>
+
+  <!-- ===== ATTACH channels: parallel non-crossing arrows up from dbt & lightdash ===== -->
+  <!-- dbt ATTACH (write) -->
+  <g>
+    <line x1="990" y1="510" x2="990" y2="424" stroke="#0a4d8c" stroke-width="1.3" marker-end="url(#ar-meta)"/>
+    <line x1="1010" y1="424" x2="1010" y2="510" stroke="#0a4d8c" stroke-width="1.3" marker-end="url(#ar-meta)"/>
+    <text x="1024" y="475" font-family="JetBrains Mono" font-size="8" fill="#0a4d8c">ATTACH</text>
+    <text x="1024" y="487" font-family="JetBrains Mono" font-size="8" fill="#0a4d8c">read · write</text>
+  </g>
+
+  <!-- Lightdash ATTACH (read-only) -->
+  <g>
+    <line x1="1380" y1="510" x2="1380" y2="424" stroke="#0a4d8c" stroke-width="1.3" marker-end="url(#ar-meta)"/>
+    <text x="1394" y="475" font-family="JetBrains Mono" font-size="8" fill="#0a4d8c">ATTACH</text>
+    <text x="1394" y="487" font-family="JetBrains Mono" font-size="8" fill="#0a4d8c">read-only</text>
+  </g>
+
+  <!-- ============ ① SOURCES ============ -->
+  <g transform="translate(80, 460)">
+    <rect width="200" height="68" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
+    <text x="14" y="24" font-family="Fraunces" font-size="18" font-weight="700" fill="#1a1a1a">USGS</text>
+    <text x="14" y="44" font-family="Inter Tight" font-size="11" fill="#1a1a1a">Earthquake Catalog</text>
+    <text x="14" y="60" font-family="JetBrains Mono" font-size="9" fill="#666">geojson · realtime feed</text>
+  </g>
+  <g transform="translate(80, 550)">
+    <rect width="200" height="68" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
+    <text x="14" y="24" font-family="Fraunces" font-size="18" font-weight="700" fill="#1a1a1a">NOAA</text>
+    <text x="14" y="44" font-family="Inter Tight" font-size="11" fill="#1a1a1a">Climate Data Online</text>
+    <text x="14" y="60" font-family="JetBrains Mono" font-size="9" fill="#666">CDO v2 · token auth</text>
+  </g>
+  <text x="80" y="650" font-family="JetBrains Mono" font-size="8.5" fill="#666" letter-spacing="0.5">FREE · PUBLIC API · GEOPHYSICS DOMAIN</text>
+
+  <line x1="280" y1="494" x2="370" y2="528" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#ar-data)"/>
+  <line x1="280" y1="584" x2="370" y2="568" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#ar-data)"/>
+
+  <!-- ============ ② EXTRACT ============ -->
+  <g transform="translate(380, 510)">
+    <rect width="220" height="80" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="14" y="26" font-family="Fraunces" font-size="22" font-weight="700" fill="#1a1a1a">dlt</text>
+    <text x="46" y="26" font-family="Inter Tight" font-size="13" fill="#666" font-style="italic">extract + load</text>
+    <line x1="14" y1="34" x2="206" y2="34" stroke="#1a1a1a" stroke-width="0.4"/>
+    <text x="14" y="52" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a">Fargate · scheduled</text>
+    <text x="14" y="68" font-family="JetBrains Mono" font-size="9" fill="#666">USGS hourly · NOAA daily</text>
+  </g>
+  <text x="380" y="610" font-family="JetBrains Mono" font-size="8.5" fill="#666">incremental · idempotent · state in S3</text>
+
+  <line x1="600" y1="550" x2="640" y2="550" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#ar-data)"/>
+  <text x="608" y="542" font-family="JetBrains Mono" font-size="8" fill="#666">parquet</text>
+
+  <!-- ============ ③ STORE — S3 only (Aurora is up top) ============ -->
+  <g transform="translate(640, 510)">
+    <rect width="220" height="80" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="14" y="26" font-family="Fraunces" font-size="20" font-weight="700" fill="#f4f1ea">S3</text>
+    <text x="46" y="26" font-family="Inter Tight" font-size="13" fill="#a8a097" font-style="italic">data lake</text>
+    <line x1="14" y1="34" x2="206" y2="34" stroke="#a8a097" stroke-width="0.4"/>
+    <text x="14" y="52" font-family="JetBrains Mono" font-size="9" fill="#f4f1ea">raw/{src}/{tbl}/year=/m=/d=/</text>
+    <text x="14" y="66" font-family="JetBrains Mono" font-size="9" fill="#a8a097">parquet · hive · immutable</text>
+  </g>
+  <text x="640" y="610" font-family="JetBrains Mono" font-size="8.5" fill="#666">+ dbt-artifacts/  + tf-state/</text>
+
+  <line x1="860" y1="550" x2="900" y2="550" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#ar-data)"/>
+  <text x="864" y="542" font-family="JetBrains Mono" font-size="8" fill="#666">read_parquet</text>
+
+  <!-- ============ ④ TRANSFORM ============ -->
+  <g transform="translate(900, 510)">
+    <rect width="220" height="100" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="14" y="26" font-family="Fraunces" font-size="22" font-weight="700" fill="#1a1a1a">dbt</text>
+    <text x="50" y="26" font-family="Inter Tight" font-size="12" fill="#666" font-style="italic">+ duckdb + ducklake</text>
+    <line x1="14" y1="34" x2="206" y2="34" stroke="#1a1a1a" stroke-width="0.4"/>
+    <text x="14" y="52" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a">staging → intermediate → marts</text>
+    <text x="14" y="68" font-family="JetBrains Mono" font-size="9" fill="#666">kimball · facts + dims + SCDs</text>
+    <text x="14" y="84" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">prod: Fargate nightly</text>
+    <text x="14" y="98" font-family="JetBrains Mono" font-size="9" fill="#666">CI: GHA per-PR ephemeral</text>
+  </g>
+  <text x="900" y="630" font-family="JetBrains Mono" font-size="8.5" fill="#666">model contracts · freshness tests</text>
+
+  <!-- write-back arrow dbt → S3 (parquet files for marts; conceptually data goes both ways) -->
+  <path d="M 900 580 L 870 580 L 870 590" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#ar-data)"/>
+  <text x="828" y="588" font-family="JetBrains Mono" font-size="8" fill="#666">writes</text>
+
+  <line x1="1120" y1="550" x2="1280" y2="550" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#ar-data)"/>
+  <text x="1170" y="542" font-family="JetBrains Mono" font-size="8" fill="#666">marts → exposure</text>
+
+  <!-- ============ ⑤ SERVE ============ -->
+  <!-- ALB up high, served by user from edge -->
+  <g transform="translate(1280, 460)">
+    <rect width="240" height="32" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
+    <text x="120" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a" font-weight="700">ALB</text>
+    <text x="120" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#666">HTTPS · ACM · CIDR allowlist</text>
+  </g>
+  <line x1="1400" y1="492" x2="1400" y2="508" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#ar-data)"/>
+
+  <!-- Lightdash main box -->
+  <g transform="translate(1280, 510)">
+    <rect width="240" height="170" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="14" y="26" font-family="Fraunces" font-size="20" font-weight="700" fill="#1a1a1a">Lightdash</text>
+    <text x="124" y="26" font-family="Inter Tight" font-size="11" fill="#666" font-style="italic">BI + semantic</text>
+    <line x1="14" y1="34" x2="226" y2="34" stroke="#1a1a1a" stroke-width="0.4"/>
+    <text x="14" y="50" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">ECS Fargate · 1 task · 3 ctnrs</text>
+
+    <g transform="translate(14, 60)">
+      <rect width="68" height="44" fill="#f4f1ea" stroke="#1a1a1a" stroke-width="0.6"/>
+      <text x="34" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a" font-weight="700">app</text>
+      <text x="34" y="32" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#666">react+node</text>
+      <rect x="74" y="0" width="68" height="44" fill="#f4f1ea" stroke="#1a1a1a" stroke-width="0.6"/>
+      <text x="108" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a" font-weight="700">postgres</text>
+      <text x="108" y="32" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#666">app · EFS</text>
+      <rect x="148" y="0" width="64" height="44" fill="#f4f1ea" stroke="#1a1a1a" stroke-width="0.6"/>
+      <text x="180" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a" font-weight="700">chrome</text>
+      <text x="180" y="32" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#666">headless</text>
+    </g>
+
+    <text x="14" y="128" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">YAML dashboards · git-versioned</text>
+    <text x="14" y="142" font-family="JetBrains Mono" font-size="9" fill="#666">reads dbt manifest from S3</text>
+    <text x="14" y="156" font-family="JetBrains Mono" font-size="9" fill="#666">PR previews via lightdash CLI</text>
+  </g>
+  <text x="1280" y="700" font-family="JetBrains Mono" font-size="8.5" fill="#666">dashboards-as-code · zero-drift semantic layer</text>
+
+  <!-- User access (edge → ALB) -->
+  <g transform="translate(1400, 305)">
+    <circle r="14" fill="#0a4d8c"/>
+    <text y="5" text-anchor="middle" font-family="Fraunces" font-size="14" font-weight="700" fill="#f4f1ea">A</text>
+    <text x="22" y="5" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">browser</text>
+  </g>
+  <line x1="1400" y1="320" x2="1400" y2="458" stroke="#0a4d8c" stroke-width="1" stroke-dasharray="2,3"/>
+
+  <!-- Lightdash reads manifest.json from S3: clean detour BELOW the data row -->
+  <path d="M 750 590 L 750 720 L 1300 720 L 1300 680" fill="none" stroke="#0a4d8c" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#ar-meta)"/>
+  <text x="950" y="715" font-family="JetBrains Mono" font-size="8" fill="#0a4d8c">manifest.json (dbt artifacts)</text>
+
+  <!-- bottom of VPC: cost note inside boundary -->
+  <g transform="translate(380, 800)">
+    <rect width="1140" height="80" fill="none" stroke="#0a4d8c" stroke-width="0.4" stroke-dasharray="2,2"/>
+    <text x="14" y="22" font-family="JetBrains Mono" font-size="9" fill="#0a4d8c" font-weight="700" letter-spacing="1">VPC NETWORK DETAILS</text>
+    <text x="14" y="42" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">Private subnets across 2 AZs · Aurora + all Fargate tasks · no public IPs</text>
+    <text x="14" y="56" font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">Public subnet · ALB only · CIDR-restricted</text>
+    <text x="14" y="70" font-family="JetBrains Mono" font-size="9" fill="#666">Gateway endpoint: S3 (free) · Interface endpoints: ECR, CloudWatch, Secrets Manager · NO NAT GATEWAY</text>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- CONTROL PLANE                                                 -->
+  <!-- ============================================================ -->
+  <line x1="60" y1="950" x2="1540" y2="950" stroke="#1a1a1a" stroke-width="0.4"/>
+  <text x="60" y="943" font-family="JetBrains Mono" font-size="9" fill="#999" letter-spacing="1.5">⑥ CONTROL PLANE</text>
+
+  <!-- vertical control connectors (parallel, non-crossing) -->
+  <g stroke="#b85c00" stroke-width="0.9" stroke-dasharray="3,2" fill="none">
+    <line x1="490" y1="980" x2="490" y2="592" marker-end="url(#ar-ctrl)"/>
+    <line x1="750" y1="980" x2="750" y2="592" marker-end="url(#ar-ctrl)"/>
+    <line x1="1010" y1="980" x2="1010" y2="612" marker-end="url(#ar-ctrl)"/>
+    <line x1="1400" y1="980" x2="1400" y2="682" marker-end="url(#ar-ctrl)"/>
+  </g>
+
+  <!-- GHA band -->
+  <g transform="translate(80, 980)">
+    <rect width="1460" height="100" fill="#fff" stroke="#b85c00" stroke-width="1.5"/>
+    <text x="16" y="26" font-family="Fraunces" font-size="22" font-weight="700" fill="#1a1a1a">GitHub Actions</text>
+    <text x="220" y="26" font-family="Inter Tight" font-size="13" fill="#b85c00" font-style="italic">CI/CD orchestration · OIDC federation · narrow IAM per workflow</text>
+    <line x1="16" y1="34" x2="1444" y2="34" stroke="#b85c00" stroke-width="0.4"/>
+
+    <g transform="translate(16, 50)" font-family="JetBrains Mono" font-size="9">
+      <g><rect width="220" height="36" fill="#f4f1ea" stroke="#b85c00" stroke-width="0.8"/>
+         <text x="110" y="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">terraform-{plan,apply}</text>
+         <text x="110" y="28" text-anchor="middle" fill="#666" font-size="8">PR plan · main apply · all infra</text></g>
+      <g transform="translate(238,0)"><rect width="220" height="36" fill="#f4f1ea" stroke="#b85c00" stroke-width="0.8"/>
+         <text x="110" y="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">dlt-build-push</text>
+         <text x="110" y="28" text-anchor="middle" fill="#666" font-size="8">build · ECR push · sha tag</text></g>
+      <g transform="translate(476,0)"><rect width="220" height="36" fill="#f4f1ea" stroke="#b85c00" stroke-width="0.8"/>
+         <text x="110" y="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">dbt-ci · dbt-prod</text>
+         <text x="110" y="28" text-anchor="middle" fill="#666" font-size="8">PR ephemeral · cron Fargate</text></g>
+      <g transform="translate(714,0)"><rect width="220" height="36" fill="#f4f1ea" stroke="#b85c00" stroke-width="0.8"/>
+         <text x="110" y="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">lightdash-deploy</text>
+         <text x="110" y="28" text-anchor="middle" fill="#666" font-size="8">PR preview · main deploy</text></g>
+      <g transform="translate(952,0)"><rect width="476" height="36" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="0.8"/>
+         <text x="238" y="15" text-anchor="middle" fill="#f4f1ea" font-weight="700">SINGLE PR → ALL LAYERS DEPLOY ATOMICALLY</text>
+         <text x="238" y="28" text-anchor="middle" fill="#a8a097" font-size="8">infra · pipelines · transforms · semantic layer · dashboards</text></g>
+    </g>
+  </g>
+
+  <!-- OBSERVABILITY rail -->
+  <g transform="translate(80, 1110)">
+    <rect width="700" height="100" fill="none" stroke="#1a1a1a" stroke-width="0.8" stroke-dasharray="2,2"/>
+    <text x="14" y="22" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a" font-weight="700" letter-spacing="1">⑦ OBSERVABILITY · CROSS-CUTTING</text>
+    <g font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">
+      <text x="14" y="44">CloudWatch · centralized logs · custom dashboard</text>
+      <text x="14" y="58">Aurora ACU · S3 ops · ALB 5xx · Fargate task fail rate</text>
+      <text x="14" y="72">Billing alarm @ $80 · hard cap @ $150 manual review</text>
+      <text x="14" y="86">SNS → email on dlt or dbt task failure</text>
+    </g>
+  </g>
+
+  <!-- KEY FIGURES rail -->
+  <g transform="translate(820, 1110)">
+    <rect width="720" height="100" fill="none" stroke="#1a1a1a" stroke-width="0.8" stroke-dasharray="2,2"/>
+    <text x="14" y="22" font-family="JetBrains Mono" font-size="10" fill="#1a1a1a" font-weight="700" letter-spacing="1">⑧ KEY FIGURES</text>
+    <g font-family="JetBrains Mono" font-size="9" fill="#1a1a1a">
+      <text x="14" y="44">Steady-state cost · ~$53–73 / month idle</text>
+      <text x="14" y="58">Top line items · ALB ($16) · Lightdash Fargate ($13–17) · Aurora ($10–20)</text>
+      <text x="14" y="72">Network savings · VPC endpoints replace NAT gateway (-$32/mo)</text>
+      <text x="14" y="86">Built on · DuckLake v1.0 (released 2026-04-13) · dbt-duckdb · Lightdash OSS</text>
+    </g>
+  </g>
+
+  <!-- footer -->
+  <g transform="translate(60, 1232)">
+    <line x1="0" y1="-14" x2="1480" y2="-14" stroke="#1a1a1a" stroke-width="0.5"/>
+    <text x="0" y="0" font-family="JetBrains Mono" font-size="9" fill="#666" letter-spacing="1">github.com/andrewwilson/ducklake-portfolio · plan v2 · andwilson88@gmail.com</text>
+    <text x="1480" y="0" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#666">page 1 / 1</text>
+  </g>
+</svg>
