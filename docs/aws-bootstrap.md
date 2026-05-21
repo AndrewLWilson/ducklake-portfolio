@@ -20,43 +20,35 @@ Treat the root user as a break-glass identity. Do not use it for day-to-day work
 1. Enable **MFA on the root user** (Security Credentials → Assign MFA device). Use a hardware key or TOTP app.
 2. **Do not create access keys for root.** If any already exist from earlier signup flows, delete them.
 3. Set the **account alias** (IAM dashboard → Account alias) to something memorable like `andrew-wilson-ducklake`. This shows up in the login URL.
-4. Set a **billing alarm** preview — AWS Billing → Budgets → Create budget. The Terraform `observability` module (M1) will manage this as code; setting a manual $80 budget now is a backup belt-and-suspenders.
-5. Enable **IAM Identity Center** (formerly AWS SSO) in `us-west-2`. This is the modern, OIDC-friendly way to issue per-user/per-role short-lived credentials.
+4. Set a **billing alarm** preview — AWS Billing → Budgets → Create budget. The Terraform `observability` module (M6 polish) will manage this as code; setting a manual $80 budget now is a backup belt-and-suspenders.
+
+> **Note on IAM Identity Center:** the AWS-recommended 2026 pattern is Identity Center (formerly SSO) for short-lived credentials. This project deliberately skips it: enabling Identity Center activates services that disqualify the account from AWS free-tier credits, which the cost model relies on. We use a plain IAM user with access keys instead. Revisit once free-tier credits are exhausted.
 
 ## 3. Create a CLI-capable admin identity (manual, console — last manual step)
 
-The cleanest 2026 pattern: IAM Identity Center user → permission set with `AdministratorAccess` → assigned to this account. No long-lived IAM access keys anywhere.
-
-1. In IAM Identity Center, create a user for yourself (e.g. `andrew`). Verify via the activation email.
-2. Create a permission set named `AdminAccess` with the AWS-managed `AdministratorAccess` policy attached. Session duration: 4 hours.
-3. Assign the `andrew` user to this AWS account with the `AdminAccess` permission set.
+1. In **IAM → Users**, create a user named `andrew-cli` (or similar). Skip console access — this is a CLI-only identity.
+2. Attach the AWS-managed `AdministratorAccess` policy directly to the user.
+3. On the user's **Security credentials** tab, create an access key. Select "Command Line Interface (CLI)" as the use case. Download the CSV and store the secret in your password manager immediately; AWS will not show it again.
+4. Enable MFA on this user (the same TOTP entry can hold multiple seeds; add one for the IAM user alongside root).
 
 ## 4. Configure the AWS CLI (terminal)
 
-Once Identity Center is wired up:
-
 ```bash
-aws configure sso
-# SSO start URL:   https://<your-identity-center-portal>.awsapps.com/start
-# SSO Region:      us-west-2
-# pick: AdminAccess permission set, ducklake account
-# CLI default region: us-west-2
-# CLI default output: json
-# CLI profile name:   ducklake
+aws configure --profile personal
+# AWS Access Key ID:        <from the CSV above>
+# AWS Secret Access Key:    <from the CSV above>
+# Default region name:      us-west-2
+# Default output format:    json
 ```
 
-Then either set `AWS_PROFILE` or pass `--profile ducklake` on each command:
+Then either set `AWS_PROFILE` or pass `--profile personal` on each command:
 
 ```bash
-export AWS_PROFILE=ducklake
-aws sts get-caller-identity   # should print the IAM Identity Center role ARN
+export AWS_PROFILE=personal
+aws sts get-caller-identity   # should print the IAM user ARN
 ```
 
-To refresh the SSO session when it expires:
-
-```bash
-aws sso login --profile ducklake
-```
+Access keys are long-lived. Rotate them every 90 days (`aws iam create-access-key` → swap → `aws iam delete-access-key`). When OIDC for GitHub Actions lands in a future milestone, that path will not need keys at all.
 
 ## 5. Bootstrap the Terraform state backend
 
