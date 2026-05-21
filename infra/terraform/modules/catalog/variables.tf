@@ -66,9 +66,9 @@ variable "seconds_until_auto_pause" {
 }
 
 variable "backup_retention_days" {
-  description = "Days to retain automated snapshots."
+  description = "Days to retain automated snapshots. AWS Free Tier caps this at 1; raise to 7 (the plan §4.3 target) once free-tier credits are exhausted."
   type        = number
-  default     = 7
+  default     = 1
 }
 
 variable "deletion_protection" {
