@@ -6,7 +6,7 @@ A portfolio-grade lakehouse built on entirely open-source components, deployed v
 
 ## Status
 
-🚧 **M1 — Infra.** Networking, storage, ECR, and Aurora-Serverless-v2 catalog modules are authored and validate against the AWS provider; `dev` and `prod` env compositions wire them together via the bootstrap state bucket. Nothing has been applied yet — that lands once AWS credentials are configured (see [docs/aws-bootstrap.md](docs/aws-bootstrap.md)). See [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) for the full plan and milestone breakdown.
+✅ **M1 — Infra.** Networking, storage, ECR, and RDS PostgreSQL catalog modules deployed to **dev** and **prod**. Catalog pivoted from Aurora Serverless v2 to plain RDS `db.t3.micro` to stay on AWS Free Tier (Aurora requires `WithExpressConfiguration` which Terraform's AWS provider does not expose). Next: **M2** — dlt source for USGS earthquakes on Fargate. See [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) for the full plan and milestone breakdown.
 
 ## Architecture
 

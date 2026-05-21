@@ -6,6 +6,7 @@ All notable changes to this project will be documented here. Format loosely foll
 
 ### Added
 
+- **M1 deployed to dev and prod.** 41 resources in dev (`10.0.0.0/16`, catalog SG open to VPC CIDR), 40 in prod (`10.1.0.0/16`, deletion protection on, catalog SG closed). Manual verification per plan §10 passed: S3 PUT/LIST/DELETE, ECR `describe-repositories`, RDS `available`.
 - M1 infra modules under `infra/terraform/modules/`:
   - `networking` — VPC, 2 public + 2 private subnets across AZs, IGW, route tables, S3 gateway endpoint, interface endpoints for ECR API/DKR, CloudWatch Logs, and Secrets Manager. No NAT Gateway (cost — endpoints cover Fargate's egress needs).
   - `storage` — `raw-data` and `dbt-artifacts` S3 buckets with versioning, AES256 SSE, full public-access block, TLS-only / account-only bucket policies, and a Glacier-IR lifecycle on raw-data after 90 days.
