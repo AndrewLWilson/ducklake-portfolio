@@ -6,7 +6,7 @@ A portfolio-grade lakehouse built on entirely open-source components, deployed v
 
 ## Status
 
-🚧 **M0 — Foundations.** Repo skeleton, ADRs, and Terraform state-backend module are in place. No AWS resources deployed yet. See [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) for the full plan and milestone breakdown.
+🚧 **M1 — Infra.** Networking, storage, ECR, and Aurora-Serverless-v2 catalog modules are authored and validate against the AWS provider; `dev` and `prod` env compositions wire them together via the bootstrap state bucket. Nothing has been applied yet — that lands once AWS credentials are configured (see [docs/aws-bootstrap.md](docs/aws-bootstrap.md)). See [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) for the full plan and milestone breakdown.
 
 ## Architecture
 
@@ -32,11 +32,18 @@ docs/                # Architecture, runbook, cost model, ADRs
 
 ## Getting started
 
-This project is not yet deployable end-to-end (M0). To follow along with the bootstrap process:
+This project is not yet deployable end-to-end. To follow along:
 
 1. **Create an AWS account.** See [docs/aws-bootstrap.md](docs/aws-bootstrap.md) for the manual signup checklist and what to configure first.
 2. **Bootstrap the Terraform state backend.** See [infra/terraform/bootstrap/README.md](infra/terraform/bootstrap/README.md).
-3. Follow the milestone plan in [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) (§10).
+3. **Deploy the M1 infra to dev:**
+   ```bash
+   make tf.init  ENV=dev    # resolves the state bucket from `aws sts`
+   make tf.plan  ENV=dev
+   make tf.apply ENV=dev
+   ```
+   Repeat with `ENV=prod` once dev looks healthy.
+4. Follow the milestone plan in [docs/Andrew_Wilson_DuckLake_Project_Plan.md](docs/Andrew_Wilson_DuckLake_Project_Plan.md) (§10).
 
 ## Architecture decisions
 

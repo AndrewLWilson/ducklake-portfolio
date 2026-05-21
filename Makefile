@@ -30,10 +30,19 @@ bootstrap.apply: ## Apply the state-backend bootstrap (creates S3 state bucket)
 	cd infra/terraform/bootstrap && terraform apply -var="aws_region=$(AWS_REGION)"
 
 # ─── Terraform: per-env ───────────────────────────────────────────────────────
+#
+# The state bucket name is `ducklake-portfolio-tfstate-<account_id>` (created by
+# the bootstrap module). tf.init resolves the account id at runtime so the
+# backend config doesn't need to be edited per developer/account.
 
-.PHONY: tf.init tf.plan tf.apply tf.fmt tf.validate
+TFSTATE_BUCKET = ducklake-portfolio-tfstate-$(shell aws sts get-caller-identity --query Account --output text 2>/dev/null)
+
+.PHONY: tf.init tf.plan tf.apply tf.fmt tf.validate tf.output
 tf.init: ## terraform init for ENV (default: dev). Usage: make tf.init ENV=prod
-	cd infra/terraform/envs/$(ENV) && terraform init
+	@test -n "$$(aws sts get-caller-identity --query Account --output text 2>/dev/null)" || \
+		{ echo "ERROR: AWS credentials not available. Set AWS_PROFILE=personal (or run 'aws configure --profile personal')."; exit 1; }
+	cd infra/terraform/envs/$(ENV) && terraform init -reconfigure \
+		-backend-config="bucket=$(TFSTATE_BUCKET)"
 
 tf.plan: ## terraform plan for ENV
 	cd infra/terraform/envs/$(ENV) && terraform plan
@@ -41,11 +50,14 @@ tf.plan: ## terraform plan for ENV
 tf.apply: ## terraform apply for ENV
 	cd infra/terraform/envs/$(ENV) && terraform apply
 
+tf.output: ## terraform output for ENV
+	cd infra/terraform/envs/$(ENV) && terraform output
+
 tf.fmt: ## Format all Terraform files in place
 	terraform fmt -recursive infra/terraform
 
-tf.validate: ## terraform validate for ENV
-	cd infra/terraform/envs/$(ENV) && terraform init -backend=false && terraform validate
+tf.validate: ## terraform validate for ENV (no backend, no credentials needed)
+	cd infra/terraform/envs/$(ENV) && terraform init -backend=false -input=false >/dev/null && terraform validate
 
 # ─── dlt (M2) ─────────────────────────────────────────────────────────────────
 
