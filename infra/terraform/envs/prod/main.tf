@@ -46,12 +46,9 @@ module "catalog" {
   subnet_ids  = module.networking.private_subnet_ids
 
   # Prod will be tightened to Fargate task SGs only in M2. For now nothing
-  # can reach the cluster from outside the VPC, and no Fargate workloads
+  # can reach the instance from outside the VPC, and no Fargate workloads
   # exist yet, so the SG ingress list stays empty.
   allowed_ingress_cidr_blocks = []
-
-  min_acu = 0
-  max_acu = 1
 
   deletion_protection = true
   skip_final_snapshot = false

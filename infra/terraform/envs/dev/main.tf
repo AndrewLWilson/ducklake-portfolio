@@ -50,12 +50,6 @@ module "catalog" {
   # task SGs exist.
   allowed_ingress_cidr_blocks = [module.networking.vpc_cidr_block]
 
-  # Plan §4.3 originally specified max 0.5 ACU for dev, but AWS now enforces
-  # max_capacity >= 1.0 on Aurora Serverless v2. Both envs scale to zero when
-  # idle so the practical cost difference is negligible.
-  min_acu = 0
-  max_acu = 1
-
   deletion_protection = false
   skip_final_snapshot = true
 }

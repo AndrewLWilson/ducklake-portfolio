@@ -4,7 +4,7 @@ variable "name_prefix" {
 }
 
 variable "vpc_id" {
-  description = "VPC the Aurora cluster is deployed into."
+  description = "VPC the database is deployed into."
   type        = string
 }
 
@@ -13,7 +13,7 @@ variable "subnet_ids" {
   type        = list(string)
   validation {
     condition     = length(var.subnet_ids) >= 2
-    error_message = "Aurora requires a DB subnet group covering at least two AZs."
+    error_message = "RDS requires a DB subnet group covering at least two AZs."
   }
 }
 
@@ -36,49 +36,49 @@ variable "database_name" {
 }
 
 variable "master_username" {
-  description = "Aurora master username. The password is generated and stored in Secrets Manager via manage_master_user_password."
+  description = "Master username. Password is generated and stored in Secrets Manager via manage_master_user_password."
   type        = string
   default     = "ducklake_admin"
 }
 
 variable "engine_version" {
-  description = "Aurora PostgreSQL engine version. Must support Serverless v2 scale-to-zero (>= 16.3)."
+  description = "PostgreSQL engine version."
   type        = string
   default     = "16.4"
 }
 
-variable "min_acu" {
-  description = "Minimum Aurora Capacity Units. 0 enables scale-to-zero (auto-pause)."
-  type        = number
-  default     = 0
+variable "instance_class" {
+  description = "RDS instance class. db.t3.micro is the free-tier eligible default."
+  type        = string
+  default     = "db.t3.micro"
 }
 
-variable "max_acu" {
-  description = "Maximum Aurora Capacity Units. 0.5 in dev, 1 in prod per plan §4.3."
+variable "allocated_storage" {
+  description = "Allocated storage in GB. Free tier covers 20GB."
   type        = number
-  default     = 1
+  default     = 20
 }
 
-variable "seconds_until_auto_pause" {
-  description = "Idle seconds before the cluster auto-pauses (scale-to-zero). 300–86400."
-  type        = number
-  default     = 300
+variable "storage_type" {
+  description = "Storage type. gp2 is free-tier eligible; gp3 is cheaper at scale but bills outside free tier."
+  type        = string
+  default     = "gp2"
 }
 
 variable "backup_retention_days" {
-  description = "Days to retain automated snapshots. AWS Free Tier caps this at 1; raise to 7 (the plan §4.3 target) once free-tier credits are exhausted."
+  description = "Days to retain automated snapshots. AWS Free Tier caps this at 1; raise once free-tier credits are exhausted."
   type        = number
   default     = 1
 }
 
 variable "deletion_protection" {
-  description = "Whether to enable deletion protection on the cluster. True in prod."
+  description = "Whether to enable deletion protection. True in prod."
   type        = bool
   default     = false
 }
 
 variable "skip_final_snapshot" {
-  description = "Whether to skip the final snapshot on cluster deletion. False in prod."
+  description = "Whether to skip the final snapshot on deletion. False in prod."
   type        = bool
   default     = true
 }

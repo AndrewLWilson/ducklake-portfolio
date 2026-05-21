@@ -35,41 +35,39 @@ resource "aws_vpc_security_group_ingress_rule" "sg" {
   description                  = "Postgres from SG ${each.value}"
 }
 
-resource "aws_rds_cluster" "this" {
-  cluster_identifier = "${var.name_prefix}-catalog"
-  engine             = "aurora-postgresql"
-  engine_mode        = "provisioned"
-  engine_version     = var.engine_version
-  database_name      = var.database_name
+# Plain RDS PostgreSQL (not Aurora Serverless v2 as plan §1.2 originally
+# called for). Pivoted because Aurora on AWS Free Tier requires the
+# `WithExpressConfiguration` API parameter, which Terraform's AWS provider
+# does not expose as of v5.100. Trade-off: lose scale-to-zero. Recovery:
+# db.t3.micro is free for the first 750 hrs/mo across the free-tier window,
+# so the practical cost difference is zero.
+resource "aws_db_instance" "this" {
+  identifier     = "${var.name_prefix}-catalog"
+  engine         = "postgres"
+  engine_version = var.engine_version
+  instance_class = var.instance_class
 
-  master_username             = var.master_username
+  allocated_storage = var.allocated_storage
+  storage_type      = var.storage_type
+  storage_encrypted = true
+
+  db_name                     = var.database_name
+  username                    = var.master_username
   manage_master_user_password = true
 
   db_subnet_group_name   = aws_db_subnet_group.this.name
   vpc_security_group_ids = [aws_security_group.this.id]
+  publicly_accessible    = false
+  multi_az               = false
 
-  storage_encrypted   = true
-  deletion_protection = var.deletion_protection
+  backup_retention_period = var.backup_retention_days
+  backup_window           = "07:00-08:00"
+  maintenance_window      = "sun:08:30-sun:09:30"
 
-  backup_retention_period      = var.backup_retention_days
-  preferred_backup_window      = "07:00-08:00"
-  preferred_maintenance_window = "sun:08:30-sun:09:30"
+  auto_minor_version_upgrade = true
+  apply_immediately          = false
 
   skip_final_snapshot       = var.skip_final_snapshot
   final_snapshot_identifier = var.skip_final_snapshot ? null : "${var.name_prefix}-catalog-final"
-
-  serverlessv2_scaling_configuration {
-    min_capacity             = var.min_acu
-    max_capacity             = var.max_acu
-    seconds_until_auto_pause = var.seconds_until_auto_pause
-  }
-}
-
-resource "aws_rds_cluster_instance" "this" {
-  identifier          = "${var.name_prefix}-catalog-1"
-  cluster_identifier  = aws_rds_cluster.this.id
-  instance_class      = "db.serverless"
-  engine              = aws_rds_cluster.this.engine
-  engine_version      = aws_rds_cluster.this.engine_version
-  publicly_accessible = false
+  deletion_protection       = var.deletion_protection
 }

@@ -29,8 +29,8 @@ output "ecr_repository_urls" {
 }
 
 output "catalog_endpoint" {
-  value       = module.catalog.cluster_endpoint
-  description = "Aurora writer endpoint for the DuckLake catalog."
+  value       = module.catalog.endpoint
+  description = "RDS endpoint (host:port) for the DuckLake catalog."
 }
 
 output "catalog_database" {
